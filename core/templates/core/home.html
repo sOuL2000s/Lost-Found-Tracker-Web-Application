@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% block title %}Welcome to Lost & Found Tracker{% endblock %}
+
+{% block content %}
+<div class="jumbotron text-center bg-light p-5 my-4 rounded">
+    <h1 class="display-4">Welcome to Lost & Found Tracker!</h1>
+    <p class="lead">A central platform to report and search for lost or found items.</p>
+    <hr class="my-4">
+    <p>Whether you've lost a beloved pet, found a wallet, or misplaced an important document, this is the place to connect.</p>
+    <a class="btn btn-primary btn-lg" href="{% url 'items:item_list' %}" role="button">Browse Items</a>
+    {% if user.is_authenticated %}
+        <a class="btn btn-success btn-lg mx-2" href="{% url 'accounts:post_item' %}" role="button">Post an Item</a>
+    {% else %}
+        <a class="btn btn-success btn-lg mx-2" href="{% url 'accounts:login' %}" role="button">Login to Post</a>
+    {% endif %}
+</div>
+
+<div class="row text-center">
+    <div class="col-md-4">
+        <div class="card mb-4 shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title">Lost Something?</h5>
+                <p class="card-text">Quickly post details about your lost item, including photos and location.</p>
+                <a href="{% url 'accounts:post_item' %}" class="btn btn-outline-primary">Report Lost</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card mb-4 shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title">Found Something?</h5>
+                <p class="card-text">Help reunite an item with its owner by posting what you've found.</p>
+                <a href="{% url 'accounts:post_item' %}" class="btn btn-outline-success">Report Found</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card mb-4 shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title">Search & Connect</h5>
+                <p class="card-text">Browse active listings and find potential matches.</p>
+                <a href="{% url 'items:item_list' %}" class="btn btn-outline-info">Browse Listings</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

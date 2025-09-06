@@ -1,0 +1,118 @@
+{% extends 'base.html' %} {# <--- THIS MUST BE THE FIRST LINE #}
+{% load static %}         {# <--- Now after extends #}
+{% block title %}{{ item.title }}{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'core:home' %}">Home</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'items:item_list' %}">Browse Items</a></li>
+        <li class="breadcrumb-item active" aria-current="page">{{ item.title|truncatechars:30 }}</li>
+    </ol>
+</nav>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h2 class="card-title mb-0">
+            <span class="badge {% if item.item_type == 'lost' %}bg-danger{% else %}bg-success{% endif %} me-2">
+                {{ item.get_item_type_display }}
+            </span>
+            {{ item.title }}
+        </h2>
+        {% if item.is_resolved %}
+            <span class="badge bg-secondary fs-6">Resolved</span>
+        {% else %}
+            <span class="badge bg-warning text-dark fs-6">Active</span>
+        {% endif %}
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-5 mb-3 mb-md-0">
+                {% if item.image %}
+                    <img src="{{ item.image.url }}" class="img-fluid rounded shadow-sm" alt="{{ item.title }}">
+                {% else %}
+                    <img src="{% static 'img/placeholder.png' %}" class="img-fluid rounded shadow-sm" alt="No image available">
+                {% endif %}
+            </div>
+            <div class="col-md-7">
+                <h4 class="mb-3">Item Details</h4>
+                <ul class="list-group list-group-flush mb-4">
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <strong>Category:</strong>
+                        <span>{{ item.get_category_display }}</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <strong>Description:</strong>
+                        <span>{{ item.description }}</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <strong>Location:</strong>
+                        <span><i class="fas fa-map-marker-alt me-1"></i> {{ item.location_description }}</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <strong>Date {{ item.get_item_type_display }}:</strong>
+                        <span><i class="fas fa-calendar-alt me-1"></i> {{ item.date_lost_found|date:"M d, Y" }}</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <strong>Posted On:</strong>
+                        <span>{{ item.timestamp|date:"M d, Y H:i" }}</span>
+                    </li>
+                </ul>
+
+                <h4 class="mb-3">Contact Information</h4>
+                <ul class="list-group list-group-flush mb-4">
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <strong>Contact Email:</strong>
+                        <span>
+                            {% if user.is_authenticated %}
+                                {{ item.contact_email }}
+                            {% else %}
+                                <a href="{% url 'accounts:login' %}?next={{ request.path }}">Login to view</a>
+                            {% endif %}
+                        </span>
+                    </li>
+                    {% if item.contact_phone %}
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <strong>Contact Phone:</strong>
+                            <span>
+                                {% if user.is_authenticated %}
+                                    {{ item.contact_phone }}
+                                {% else %}
+                                    <a href="{% url 'accounts:login' %}?next={{ request.path }}">Login to view</a>
+                                {% endif %}
+                            </span>
+                        </li>
+                    {% endif %}
+                    {% if item.contact_description %}
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <strong>Poster:</strong>
+                            <span>{{ item.contact_description }}</span>
+                        </li>
+                    {% endif %}
+                </ul>
+
+                <div class="d-grid gap-2">
+                    {% if user.is_authenticated and user.email == item.contact_email %}
+                        {# Options for the poster of the item #}
+                        <button type="button" class="btn btn-warning btn-lg" disabled>Edit My Post (Coming Soon)</button>
+                        {% if not item.is_resolved %}
+                            <button type="button" class="btn btn-success btn-lg" disabled>Mark as Resolved (Coming Soon)</button>
+                        {% endif %}
+                    {% else %}
+                        {# Option for other users #}
+                        <button type="button" class="btn btn-primary btn-lg" disabled>Message Poster (Coming Soon)</button>
+                        {% if not user.is_authenticated %}
+                            <p class="text-center mt-2">
+                                <a href="{% url 'accounts:login' %}?next={{ request.path }}" class="text-muted">Login to message the poster</a>
+                            </p>
+                        {% endif %}
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="text-center mt-4">
+    <a href="{% url 'items:item_list' %}" class="btn btn-outline-secondary"><i class="fas fa-arrow-left"></i> Back to All Items</a>
+</div>
+{% endblock %}

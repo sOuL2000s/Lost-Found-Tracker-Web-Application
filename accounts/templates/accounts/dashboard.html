@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% block title %}My Dashboard{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <h2 class="mb-4">Welcome, {{ user.username }}!</h2>
+        <p class="lead">This is your personal dashboard. Here you can manage your posted items and messages.</p>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-6">
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">Your Posted Items</h5>
+            </div>
+            <div class="card-body">
+                {% if user_items %}
+                    <ul class="list-group list-group-flush">
+                        {% for item in user_items %}
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                <a href="{% url 'items:item_detail' item.pk %}">
+                                    <strong>{{ item.get_item_type_display }}:</strong> {{ item.title }}
+                                </a>
+                                {% if item.is_resolved %}
+                                    <span class="badge bg-success">Resolved</span>
+                                {% else %}
+                                    <span class="badge bg-warning text-dark">Active</span>
+                                {% endif %}
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="card-text">You haven't posted any items yet.</p>
+                    <a href="{% url 'accounts:post_item' %}" class="btn btn-outline-primary">Post Your First Item</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0">Your Messages (Coming Soon!)</h5>
+            </div>
+            <div class="card-body">
+                <p class="card-text">This section will show your communications about lost and found items.</p>
+                <button class="btn btn-outline-info" disabled>View Messages</button>
+            </div>
+        </div>
+        {% if user.is_staff or user.is_superuser %}
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-danger text-white">
+                    <h5 class="mb-0">Admin Access</h5>
+                </div>
+                <div class="card-body">
+                    <p class="card-text">As a staff member/admin, you have access to the administration panel.</p>
+                    <a href="{% url 'accounts:admin_dashboard' %}" class="btn btn-danger">Go to Admin Dashboard</a>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

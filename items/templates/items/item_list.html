@@ -1,0 +1,87 @@
+{% extends 'base.html' %} {# <--- THIS MUST BE THE FIRST LINE #}
+{% load static %}         {# <--- Now after extends #}
+{% block title %}Browse All Items{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h2 class="mb-0">All Active Lost & Found Items</h2>
+        <p class="text-muted">Browse items reported by our community.</p>
+    </div>
+    <div class="col-md-4 text-end">
+        {% if user.is_authenticated %}
+            <a href="{% url 'accounts:post_item' %}" class="btn btn-success btn-lg"><i class="fas fa-plus-circle"></i> Post New Item</a>
+        {% else %}
+            <a href="{% url 'accounts:login' %}" class="btn btn-outline-success btn-lg"><i class="fas fa-sign-in-alt"></i> Login to Post</a>
+        {% endif %}
+    </div>
+</div>
+
+{% comment %}
+    Placeholder for future search and filter forms
+    <div class="card card-body mb-4 shadow-sm">
+        <h5>Filters & Search (Coming Soon!)</h5>
+        <form class="row g-3">
+            <div class="col-md-4">
+                <input type="text" class="form-control" placeholder="Search keywords">
+            </div>
+            <div class="col-md-3">
+                <select class="form-select">
+                    <option>All Categories</option>
+                    <option>Wallet</option>
+                    <option>Pet</option>
+                    {# etc #}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <select class="form-select">
+                    <option>Lost & Found</option>
+                    <option>Lost Items</option>
+                    <option>Found Items</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100">Search</button>
+            </div>
+        </form>
+    </div>
+{% endcomment %}
+
+{% if items %}
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+        {% for item in items %}
+            <div class="col">
+                <div class="card h-100 shadow-sm">
+                    {% if item.image %}
+                        <img src="{{ item.image.url }}" class="card-img-top" alt="{{ item.title }}" style="height: 200px; object-fit: cover;">
+                    {% else %}
+                        <img src="{% static 'img/placeholder.png' %}" class="card-img-top" alt="No image available" style="height: 200px; object-fit: cover;">
+                    {% endif %}
+                    <div class="card-body">
+                        <h5 class="card-title">
+                            <span class="badge {% if item.item_type == 'lost' %}bg-danger{% else %}bg-success{% endif %}">
+                                {{ item.get_item_type_display }}
+                            </span>
+                            <a href="{% url 'items:item_detail' item.pk %}" class="text-decoration-none text-dark ms-2">{{ item.title }}</a>
+                        </h5>
+                        <p class="card-text text-muted mb-1">
+                            <i class="fas fa-map-marker-alt"></i> {{ item.location_description }}
+                        </p>
+                        <p class="card-text text-muted">
+                            <i class="fas fa-calendar-alt"></i> {{ item.date_lost_found|date:"M d, Y" }}
+                        </p>
+                        <p class="card-text">{{ item.description|truncatechars:100 }}</p>
+                    </div>
+                    <div class="card-footer bg-white border-top-0">
+                        <a href="{% url 'items:item_detail' item.pk %}" class="btn btn-sm btn-outline-primary w-100">View Details <i class="fas fa-arrow-right"></i></a>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="alert alert-info text-center" role="alert">
+        No active lost or found items found. Be the first to post!
+    </div>
+{% endif %}
+{% endblock %}
